@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# Git post-merge hook: automatically ensures .venv exists and dependencies are synced after `git pull`
+
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$ROOT_DIR" || exit 0
+
+if [ ! -f ".venv/Scripts/python.exe" ] && [ ! -f ".venv/bin/python" ]; then
+  echo "[SENTINEL AI] Creating .venv after pull..."
+  python -m venv .venv --system-site-packages || true
+fi
+
+if [ -f ".venv/Scripts/python.exe" ]; then
+  if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null | grep -q "backend/requirements.txt"; then
+    echo "[SENTINEL AI] backend/requirements.txt changed; updating .venv packages..."
+    .venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+  fi
+  echo "[SENTINEL AI] Pull complete. Run 'call activate_venv.bat' (CMD) or '.\\activate_venv.ps1' (PowerShell) to activate .venv in your shell."
+elif [ -f ".venv/bin/python" ]; then
+  if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null | grep -q "backend/requirements.txt"; then
+    .venv/bin/python -m pip install -r backend/requirements.txt
+  fi
+  echo "[SENTINEL AI] Pull complete. Run 'source .venv/bin/activate' to activate .venv in your shell."
+fi

@@ -1,0 +1,42 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Large Datasets (keep authentic datasets outside Git)
+Datasets/
+data/raw/
+data/processed/
+data/external/
+*.zip
+*.pcap
+*.csv
+!data/sample/*.csv
+
+# Trained model artifacts & SQLite DB
+ml_engine/models/*.joblib
+ml_engine/models/*.pkl
+ml_engine/reports/*.json
+ml_engine/reports/*.png
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
