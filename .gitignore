@@ -27,9 +27,14 @@ data/external/
 !data/sample/*.csv
 
 # Trained model artifacts & SQLite DB
+# Keep the lightweight trained inference artifacts trackable for cloud deployment
 ml_engine/models/*.joblib
+!ml_engine/models/best_model.joblib
+!ml_engine/models/preprocessing_pipeline.joblib
 ml_engine/models/*.pkl
 ml_engine/reports/*.json
+!ml_engine/reports/evaluation_report.json
+!ml_engine/reports/preprocessing_report.json
 ml_engine/reports/*.png
 *.db
 *.sqlite

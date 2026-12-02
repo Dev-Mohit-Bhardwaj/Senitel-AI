@@ -23,7 +23,7 @@ class Settings:
     DEBUG: bool = os.getenv("DEBUG", "true").lower() in {"1", "true", "yes"}
 
     BACKEND_HOST: str = os.getenv("BACKEND_HOST", "127.0.0.1")
-    BACKEND_PORT: int = int(os.getenv("BACKEND_PORT", "8000"))
+    BACKEND_PORT: int = int(os.getenv("BACKEND_PORT") or os.getenv("PORT", "8000"))
 
     @property
     def CORS_ORIGINS(self) -> List[str]:
@@ -31,7 +31,11 @@ class Settings:
             "CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
         )
-        return [o.strip() for o in raw.split(",") if o.strip()]
+        origins = [o.strip() for o in raw.split(",") if o.strip()]
+        render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url and render_url not in origins:
+            origins.append(render_url)
+        return origins
 
     # Paths
     PROJECT_ROOT: Path = PROJECT_ROOT
@@ -47,6 +51,9 @@ class Settings:
     ).resolve()
     THREAT_INTEL_CACHE_DIR: Path = Path(
         os.getenv("THREAT_INTEL_CACHE_DIR", str(PROJECT_ROOT / "data" / "external"))
+    ).resolve()
+    FRONTEND_DIST_DIR: Path = Path(
+        os.getenv("FRONTEND_DIST_DIR", str(PROJECT_ROOT / "frontend" / "dist"))
     ).resolve()
 
     # Database

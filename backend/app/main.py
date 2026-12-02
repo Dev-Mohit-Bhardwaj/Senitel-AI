@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from backend.app.api import (
@@ -86,6 +89,28 @@ def create_app() -> FastAPI:
     app.include_router(progression.router)
     app.include_router(intelligence.router)
     app.include_router(models.router)
+
+    dist_dir = settings.FRONTEND_DIST_DIR
+    index_file = dist_dir / "index.html"
+    if dist_dir.exists() and index_file.is_file():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+        @app.get("/", include_in_schema=False)
+        async def serve_spa_root() -> FileResponse:
+            return FileResponse(index_file)
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa_fallback(full_path: str) -> FileResponse:
+            normalized = full_path.lstrip("/")
+            if normalized == "api" or normalized.startswith("api/") or normalized == "ws" or normalized.startswith("ws/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+
+            candidate = (dist_dir / normalized).resolve()
+            if normalized and candidate.is_file() and candidate.is_relative_to(dist_dir):
+                return FileResponse(candidate)
+            return FileResponse(index_file)
 
     return app
 
