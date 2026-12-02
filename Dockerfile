@@ -31,8 +31,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY backend/ /app/backend/
 COPY ml_engine/ /app/ml_engine/
 COPY data/sample/ /app/data/sample/
-COPY data/external/ /app/data/external/
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
+
+RUN mkdir -p /app/data/external /app/data/processed
 
 EXPOSE 8000
 
